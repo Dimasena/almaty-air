@@ -1,0 +1,17 @@
+name: Reproduce analysis
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Pipeline runs end to end
+        run: python src/clean.py && python src/analysis.py > /dev/null
+      - name: Show any change in headline numbers
+        run: git diff --stat reports/results.json || true

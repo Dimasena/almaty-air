@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almaty Air — when is it safe to breathe?</title>
+<meta name="description" content="Five years of real hourly PM2.5 measurements in Almaty, checked and explained: which months and hours are unhealthy, what weather causes smog, and tomorrow's risk.">
+<style>
+:root{
+  --ink:#14202e; --muted:#566476; --line:#dfe4ea; --bg:#f7f8fa; --card:#fff; --accent:#1c4e80;
+  --good:#00a651; --mod:#f2c500; --usg:#ff7e00; --unh:#e3242b; --vunh:#8f3f97; --haz:#7e0023;
+  --who:#e67e22;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(180deg,#0f2a44 0%,#1c4e80 100%);color:#fff;padding:56px 0 44px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:12px;opacity:.75;margin:0 0 10px}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px;max-width:760px}
+.hero p.lead{font-size:18px;max-width:700px;opacity:.9;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:34px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:16px 18px}
+.stat b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;opacity:.85}
+.stat small{display:block;font-size:12px;opacity:.6;margin-top:4px}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(247,248,250,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:10px;padding-bottom:10px;font-size:14px;white-space:nowrap}
+nav.toc a{text-decoration:none;color:var(--muted)}
+nav.toc a:hover{color:var(--ink)}
+section{padding:46px 0 10px}
+h2{font-size:26px;margin:0 0 6px}
+h2+p.sub{color:var(--muted);margin:0 0 20px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.months button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.months button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}
+.hour{border-radius:6px;height:64px;position:relative;cursor:default}
+.hour:focus{outline:2px solid var(--ink);outline-offset:1px}
+.hlabels{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+.hint{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.hint div{flex:1 1 260px}
+.hint b{font-size:20px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20;max-width:240px}
+svg text{font-family:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.hour{height:44px}.hlabels span:nth-child(odd){visibility:hidden}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 4px}
+input[type=number],input[type=date]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.gauge{margin-top:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.gauge .big{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:12px;border-radius:999px;background:#edf0f3;overflow:hidden;flex:1 1 220px}
+.bar i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.effects{display:grid;gap:12px}
+.eff{display:grid;grid-template-columns:230px 1fr 90px;gap:12px;align-items:center;font-size:15px}
+@media(max-width:620px){.eff{grid-template-columns:1fr 70px}.eff .track{grid-column:1/-1;grid-row:2}}
+.track{position:relative;height:26px}.track i{position:absolute;display:block}.track .zero{top:0;bottom:0;width:1px;background:#9aa5b1}.track .ci{top:11px;height:4px;border-radius:2px}.track .dot{top:6px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.eff .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.note{font-size:14px;color:var(--muted)}
+.callout{border-left:4px solid var(--usg);background:#fff8f0;padding:14px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.callout.blue{border-color:var(--accent);background:#f1f6fb}
+ul.tight li{margin:6px 0}
+footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Almaty · PM2.5 · 2020–2025 · open data, open code</p>
+    <h1>When is the air in Almaty safe to breathe?</h1>
+    <p class="lead">Five and a half years of real hourly measurements from the U.S. Consulate monitor, checked hour by hour and explained with honest statistics. Use this page to plan outdoor time, judge tomorrow's risk and understand what causes the smog.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<nav class="toc"><div class="wrap">
+  <a href="#plan">Plan your day</a><a href="#months">Month by month</a><a href="#tomorrow">Tomorrow's risk</a>
+  <a href="#why">What causes smog</a><a href="#trend">Getting better?</a><a href="#record">Full record</a>
+  <a href="#protect">Protect yourself</a><a href="#data">About the data</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="plan">
+  <h2>Plan your outdoor time</h2>
+  <p class="sub">Average PM2.5 for each hour of the day, by month. Pick a month. Colours follow the U.S. EPA air-quality scale. Hover or tap an hour for details.</p>
+  <div class="card">
+    <div class="months" id="monthBtns" role="group" aria-label="Choose month"></div>
+    <div class="hours" id="hours"></div>
+    <div class="hlabels" id="hlabels"></div>
+    <div class="hint" id="planHint"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="callout blue"><b>Why is midday the worst in winter?</b> At this monitor the dirtiest hours are 11:00–17:00 and the cleanest are around 04:00–07:00. We checked the timestamps (New Year fireworks show up right at midnight every year), so this is real, not a clock error. A likely reason is Almaty's mountain–valley wind: at night cold, clean air drains down from the mountains over the southern city, and in the afternoon the flow turns uphill and carries smoke from the lower city towards the foothills. Other districts, especially in the north, may follow a different daily pattern.</div>
+</section>
+
+<section id="months">
+  <h2>Month by month</h2>
+  <p class="sub">Share of days whose 24-hour average is above the U.S. EPA standard (35.4 µg/m³, bars, with 95% confidence intervals) and above the stricter WHO guideline (15 µg/m³, line).</p>
+  <div class="card"><svg id="monthChart" viewBox="0 0 960 330" width="100%" role="img" aria-label="Share of unhealthy days by month"></svg></div>
+</section>
+
+<section id="tomorrow">
+  <h2>Tomorrow's risk</h2>
+  <p class="sub">Enter today's 24-hour average PM2.5 (from any air-quality app) and tomorrow's forecast average temperature. A logistic regression trained on 2020–2023 gives the chance that tomorrow's average will be above 35.4 µg/m³.</p>
+  <div class="card">
+    <div class="form">
+      <div><label for="fDate">Tomorrow's date</label><input type="date" id="fDate"></div>
+      <div><label for="fPm">Today's average PM2.5, µg/m³</label><input type="number" id="fPm" min="0" max="500" step="1" value="45"></div>
+      <div><label for="fTemp">Tomorrow's average temperature, °C</label><input type="number" id="fTemp" min="-35" max="45" step="0.5" value="-4"></div>
+    </div>
+    <div class="gauge"><div class="big" id="fOut">–</div><div class="bar"><i id="fBar"></i></div><div id="fText" style="flex:1 1 100%"></div></div>
+    <p class="note" id="fSkill"></p>
+  </div>
+</section>
+
+<section id="why">
+  <h2>What causes smog?</h2>
+  <p class="sub">A regression on heating-season days (November–March) of log PM2.5 against weather, with a separate level for each month, robust standard errors for autocorrelated days and a time trend. Each bar shows the estimated change in PM2.5 and its 95% confidence interval.</p>
+  <div class="grid2">
+    <div class="card"><div class="effects" id="effects"></div><p class="note" id="effNote"></p></div>
+    <div class="card"><h3 style="margin-top:0">Mixing height is the switch</h3>
+      <p class="note" style="margin-top:0">The atmospheric boundary layer is the air layer that smoke can mix into. On cold, calm winter days it can be under 100 m deep (an inversion lid), so the same emissions are squeezed into a much thinner layer.</p>
+      <table id="blhTable"></table></div>
+  </div>
+</section>
+
+<section id="trend">
+  <h2>Is it getting better?</h2>
+  <p class="sub">Winter (December–February) averages from valid measured days. Raw winters differ a lot because some winters were colder or had big data gaps, so we also estimate a weather-adjusted trend.</p>
+  <div class="grid2">
+    <div class="card"><svg id="winterChart" viewBox="0 0 480 300" width="100%" role="img" aria-label="Winter average PM2.5 by year"></svg></div>
+    <div class="card" id="trendText"></div>
+  </div>
+</section>
+
+<section id="record">
+  <h2>The full record</h2>
+  <p class="sub">Every valid day (at least 18 of 24 hours measured). Gaps are shown as gaps: nothing is filled in.</p>
+  <div class="card"><svg id="tsChart" viewBox="0 0 960 300" width="100%" role="img" aria-label="Daily PM2.5 time series"></svg></div>
+</section>
+
+<section id="protect">
+  <h2>Protecting yourself on bad days</h2>
+  <p class="sub">General public-health advice from the WHO and U.S. EPA, not personal medical advice. Children, older adults, pregnant people and anyone with heart or lung disease are most at risk.</p>
+  <div class="grid2">
+    <div class="card"><ul class="tight">
+      <li><b>Check live readings</b> before long outdoor activity; in winter, prefer early-morning hours at this site.</li>
+      <li><b>Lower the effort</b> on orange or red days: walk instead of run, and move workouts indoors.</li>
+      <li><b>Keep windows closed</b> during the dirtiest hours and air the room when the readings drop.</li>
+    </ul></div>
+    <div class="card"><ul class="tight">
+      <li><b>A HEPA air purifier</b> sized for the room clearly lowers indoor PM2.5.</li>
+      <li><b>A well-fitted N95/FFP2 respirator</b> filters fine particles; cloth and surgical masks do much less.</li>
+      <li><b>Don't burn coal or rubbish</b> at home. Household heating is a major winter source.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="data">
+  <h2>About the data and the methods</h2>
+  <p class="sub">This started as a university statistics project that used a ready-made Kaggle file. When we checked that file against the raw station data, it turned out to be quietly gap-filled, so we rebuilt everything from the source.</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">What we found in the old dataset</h3><table id="audit"></table></div>
+    <div class="card"><h3 style="margin-top:0">How the analysis works</h3><ul class="tight" style="padding-left:18px">
+      <li><b>Raw hourly data</b> from the OpenAQ open archive (U.S. Consulate monitor, OpenAQ location 8876), timestamps converted to Almaty time (UTC+5).</li>
+      <li><b>A day counts</b> only with at least 18 valid hours (the usual EPA 75% rule). Nothing is interpolated.</li>
+      <li><b>Weather</b> comes from ERA5 reanalysis via Open-Meteo: temperature, humidity, wind, rain and boundary-layer height.</li>
+      <li><b>Neighbouring days are not independent</b> (lag-1 autocorrelation <span id="r1"></span>), so confidence intervals resample whole weeks (cluster bootstrap) and regressions use Newey–West standard errors.</li>
+      <li><b>Forecasts are tested</b> only on later data that the model never saw.</li>
+    </ul></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Limitations: read before quoting</h3><ul class="tight" style="padding-left:18px">
+    <li>This is <b>one monitor</b> in the southern part of the city. Exposure in other districts, especially the north and the lower city, can be higher, and the daily pattern can differ.</li>
+    <li>There are large gaps (in 2021 and 2022 especially), so the years are not equally represented. Boundary-layer data are missing for January–June 2024.</li>
+    <li>The weather effects are associations; temperature also stands for heating demand.</li>
+    <li>A "below 35.4" day is not a "safe" day. The WHO guideline is 15 µg/m³, and about <span id="whoShare"></span> of days exceed it.</li>
+    <li id="camsNote"></li>
+  </ul></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Data: <a href="https://openaq.org">OpenAQ</a> open data archive (U.S. Department of State AirNow monitor, Almaty), <a href="https://open-meteo.com">Open-Meteo</a> (ERA5 reanalysis, CAMS). Code and full method are on GitHub; every number on this page is produced by <code>src/analysis.py</code>.
+  <br>Data period: <span id="period"></span>. Not an official air-quality service. For live readings, use an official or monitor-based source.
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const A = window.AIR, R = A.results;
+const $ = id => document.getElementById(id);
+const pct = (x, d=0) => (100*x).toFixed(d) + '%';
+const fmt = (x, d=1) => x.toFixed(d);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const EPA = 35.4, WHO = 15;
+const SCALE = [[9,'#00a651','Good'],[35.4,'#f2c500','Moderate'],[55.4,'#ff7e00','Unhealthy for sensitive groups'],[125.4,'#e3242b','Unhealthy'],[225.4,'#8f3f97','Very unhealthy'],[1e9,'#7e0023','Hazardous']];
+const cat = v => SCALE.find(s => v <= s[0]);
+const tip = $('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - 250); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+const svgEl = (tag, attrs, parent) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (parent) parent.appendChild(el); return el; };
+
+// ---- hero stats
+const O = R.overall, H = R.heating_season;
+$('stats').innerHTML = [
+  [pct(O.exceed_epa.est), 'of days above the U.S. EPA 24-hour standard', `95% CI ${pct(O.exceed_epa.lo)}–${pct(O.exceed_epa.hi)}`],
+  [pct(O.exceed_who.est), 'of days above the WHO guideline', `95% CI ${pct(O.exceed_who.lo)}–${pct(O.exceed_who.hi)}`],
+  [pct(H.exceed_epa.est), 'of heating-season days (Nov–Mar) are unhealthy', `${pct(H.share_of_all_exceedances)} of all bad days fall in Nov–Mar`],
+  [R.audit.valid_days.toLocaleString('en'), 'fully measured days analysed', `${R.audit.raw_hours.toLocaleString('en')} hourly readings, ${R.audit.start.slice(0,4)}–${R.audit.end.slice(0,4)}`],
+].map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join('');
+
+// ---- plan your day
+const btns = $('monthBtns');
+MONTHS.forEach((m, i) => { const b = document.createElement('button'); b.textContent = m.slice(0,3); b.setAttribute('aria-pressed', 'false'); b.onclick = () => drawHours(i); btns.appendChild(b); });
+$('hlabels').innerHTML = Array.from({length:24}, (_, h) => `<span>${String(h).padStart(2,'0')}</span>`).join('');
+$('legend').innerHTML = SCALE.map(s => `<span><i style="background:${s[1]}"></i>${s[2]}</span>`).join('');
+function drawHours(m){
+  [...btns.children].forEach((b, i) => b.setAttribute('aria-pressed', i === m));
+  const mean = A.hour_month_mean[m], p = A.hour_month_p[m], n = A.hour_month_n[m];
+  const box = $('hours'); box.innerHTML = '';
+  mean.forEach((v, h) => {
+    const d = document.createElement('div'); d.className = 'hour'; d.tabIndex = 0;
+    const c = cat(v); d.style.background = c[1];
+    const html = `<b>${MONTHS[m]}, ${String(h).padStart(2,'0')}:00–${String(h+1).padStart(2,'0')}:00</b><br>Average ${fmt(v)} µg/m³ (${c[2].toLowerCase()})<br>${pct(p[h])} of these hours were above 35.4<br><span style="opacity:.7">${n[h]} hourly readings</span>`;
+    d.setAttribute('aria-label', `${h}:00, average ${fmt(v)} micrograms, ${c[2]}`);
+    d.onmousemove = e => showTip(e, html); d.onmouseleave = hideTip;
+    d.onfocus = () => { const r = d.getBoundingClientRect(); showTip({clientX:r.left, clientY:r.bottom}, html); }; d.onblur = hideTip;
+    box.appendChild(d);
+  });
+  // best and worst 3-hour windows between 06:00 and 23:00 (waking hours)
+  let best = null, worst = null;
+  for (let h = 6; h <= 21; h++){ const s = (mean[h] + mean[h+1] + mean[h+2]) / 3; if (!best || s < best[1]) best = [h, s]; if (!worst || s > worst[1]) worst = [h, s]; }
+  const hh = h => String(h).padStart(2,'0') + ':00';
+  const dayAvg = mean.reduce((a,b) => a+b, 0) / 24;
+  const mrow = R.by_month[m];
+  $('planHint').innerHTML = `
+    <div><span class="note">Cleanest waking window</span><br><b>${hh(best[0])}–${hh(best[0]+3)}</b><br><span class="note">about ${fmt(best[1],0)} µg/m³ on average</span></div>
+    <div><span class="note">Dirtiest window</span><br><b>${hh(worst[0])}–${hh(worst[0]+3)}</b><br><span class="note">about ${fmt(worst[1],0)} µg/m³, ${fmt(worst[1]/best[1],1)}× the cleanest</span></div>
+    <div><span class="note">Days in ${MONTHS[m]} above EPA / WHO</span><br><b>${pct(mrow.epa)} / ${pct(mrow.who)}</b><br><span class="note">daily average ${fmt(dayAvg,0)} µg/m³, from ${mrow.n_days} days over ${mrow.n_years} years</span></div>`;
+}
+drawHours(new Date().getMonth());
+
+// ---- month chart
+(function(){
+  const s = $('monthChart'), W = 960, Hh = 330, L = 50, Rr = 16, T = 20, B = 40;
+  const x = i => L + (W - L - Rr) / 12 * (i + .5), bw = (W - L - Rr) / 12 * .62, y = v => T + (Hh - T - B) * (1 - v);
+  for (let g = 0; g <= 1.0001; g += .25){ svgEl('line', {x1:L, x2:W-Rr, y1:y(g), y2:y(g), stroke:'#e6e9ee'}, s); svgEl('text', {x:L-8, y:y(g)+4, 'text-anchor':'end', 'font-size':12, fill:'#566476'}, s).textContent = (g*100) + '%'; }
+  const pts = [];
+  R.by_month.forEach((m, i) => {
+    const r = svgEl('rect', {x:x(i)-bw/2, y:y(m.epa), width:bw, height:Math.max(0, y(0)-y(m.epa)), rx:4, fill:'#e3242b', opacity:.85}, s);
+    svgEl('line', {x1:x(i), x2:x(i), y1:y(m.epa_hi), y2:y(m.epa_lo), stroke:'#14202e', 'stroke-width':1.4}, s);
+    [m.epa_hi, m.epa_lo].forEach(v => svgEl('line', {x1:x(i)-6, x2:x(i)+6, y1:y(v), y2:y(v), stroke:'#14202e', 'stroke-width':1.4}, s));
+    svgEl('text', {x:x(i), y:Hh-B+20, 'text-anchor':'middle', 'font-size':13, fill:'#14202e'}, s).textContent = MONTHS[i].slice(0,3);
+    pts.push(`${x(i)},${y(m.who)}`);
+    const hit = svgEl('rect', {x:x(i)-bw/2-6, y:T, width:bw+12, height:Hh-T-B, fill:'transparent'}, s);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${MONTHS[i]}</b><br>Above EPA 35.4: ${pct(m.epa)} (95% CI ${pct(m.epa_lo)}–${pct(m.epa_hi)})<br>Above WHO 15: ${pct(m.who)}<br>Mean ${fmt(m.mean)} µg/m³ · ${m.n_days} days`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  svgEl('polyline', {points:pts.join(' '), fill:'none', stroke:'#e67e22', 'stroke-width':2.5}, s);
+  R.by_month.forEach((m, i) => svgEl('circle', {cx:x(i), cy:y(m.who), r:4.5, fill:'#e67e22', 'pointer-events':'none'}, s));
+  const lg = svgEl('g', {transform:`translate(${W-330},${T+4})`}, s);
+  svgEl('rect', {x:0, y:0, width:12, height:12, rx:2, fill:'#e3242b'}, lg); svgEl('text', {x:18, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = 'above EPA 35.4';
+  svgEl('circle', {cx:146, cy:6, r:5, fill:'#e67e22'}, lg); svgEl('text', {x:156, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = 'above WHO 15';
+})();
+
+// ---- tomorrow's risk
+(function(){
+  const c = A.forecast_model.coef, F = R.forecast;
+  const t = new Date(); t.setDate(t.getDate() + 1); $('fDate').value = t.toISOString().slice(0,10);
+  function upd(){
+    const d = new Date($('fDate').value || Date.now()); const start = new Date(d.getFullYear(), 0, 0);
+    const doy = Math.round((d - start) / 864e5);
+    const pm = Math.max(0, +$('fPm').value || 0), temp = +$('fTemp').value || 0;
+    const z = c.Intercept + c.today * Math.log1p(pm) + c.t_temp * temp + c.doy_s * Math.sin(2*Math.PI*doy/365.25) + c.doy_c * Math.cos(2*Math.PI*doy/365.25);
+    const p = 1 / (1 + Math.exp(-z));
+    $('fOut').textContent = Math.round(100*p) + '%';
+    const col = p < .2 ? '#00a651' : p < .5 ? '#f2c500' : p < .8 ? '#ff7e00' : '#e3242b';
+    $('fBar').style.width = (100*p) + '%'; $('fBar').style.background = col;
+    $('fText').innerHTML = p < .2 ? 'Tomorrow will <b>probably stay below</b> the EPA level.' : p < .5 ? 'An unhealthy day is <b>possible</b>. Check readings in the morning.' : p < .8 ? 'An unhealthy day is <b>likely</b>. Plan outdoor activity for the cleanest hours.' : 'An unhealthy day is <b>very likely</b>. Sensitive groups should limit time outdoors.';
+  }
+  ['fDate','fPm','fTemp'].forEach(id => $(id).addEventListener('input', upd)); upd();
+  $('fSkill').innerHTML = `Tested on ${F.test.replace(/\(.*\)/,'').trim()} (data the model never saw): accuracy ${pct(F.accuracy_public)}, AUC ${fmt(F.auc_public,2)}, Brier score ${fmt(F.brier_public,3)} vs ${fmt(F.brier_climatology,3)} for "typical for this month" and ${fmt(F.brier_persistence,3)} for "same as today" (lower is better). The model assumes the temperature forecast is accurate. Adding boundary-layer height improves it further (Brier ${fmt(F.brier_model,3)}).`;
+})();
+
+// ---- weather effects
+(function(){
+  const W = R.weather_model;
+  const rows = [['5 °C colder', W.temp_per_5C, true], ['Mixing height halved', W.blh_halved], ['Rain or snow day (> 1 mm)', W.rain_day], ['Wind 5 km/h stronger', W.wind_per_5kmh], ['Humidity 10 points higher', W.rh_per_10], ['Each later year (trend)', W.trend_per_year]];
+  const lim = 45, sx = v => ((Math.max(-lim, Math.min(lim, v)) + lim) / (2*lim) * 100).toFixed(2) + '%';
+  $('effects').innerHTML = rows.map(([name, e, flip]) => {
+    // "5 °C colder" is the inverse of the fitted +5 °C effect on the log scale
+    const inv = q => 100 * (1 / (1 + q / 100) - 1);
+    const v = flip ? inv(e.pct) : e.pct, l = flip ? inv(e.hi) : e.lo, h = flip ? inv(e.lo) : e.hi;
+    const sig = e.p < .05, col = v > 0 ? '#e3242b' : '#00a651', op = sig ? 1 : .35;
+    return `<div class="eff"><span>${name}</span><div class="track"><i class="zero" style="left:${sx(0)}"></i><i class="ci" style="left:${sx(l)};width:calc(${sx(h)} - ${sx(l)});background:${col};opacity:${op}"></i><i class="dot" style="left:${sx(v)};background:${col};opacity:${op}"></i></div><span class="v" style="color:${sig?col:'#566476'}">${v>0?'+':''}${fmt(v,0)}%</span></div>`;
+  }).join('');
+  $('effNote').innerHTML = `Model fitted on ${W.n} heating-season days, R² = ${fmt(W.r2,2)}. Faded bars are not statistically clear (95% CI crosses zero). Simple correlation of daily temperature with PM2.5 over all seasons: Spearman ρ = ${fmt(W.simple_temp_spearman,2)}.`;
+  $('blhTable').innerHTML = '<tr><th>Mixing height</th><th>Days</th><th>Mean PM2.5</th><th>Above 35.4</th></tr>' + R.blh_bands.filter(b => b.n >= 10).map(b => `<tr><td>${b.band}</td><td>${b.n}</td><td>${fmt(b.mean,0)}</td><td><b>${pct(b.p_exceed)}</b></td></tr>`).join('');
+})();
+
+// ---- winters
+(function(){
+  const s = $('winterChart'), Wd = 480, Hh = 300, L = 44, T = 16, B = 58, ws = R.winters;
+  const max = 120, y = v => T + (Hh - T - B) * (1 - v / max), bw = (Wd - L - 10) / ws.length;
+  [0,30,60,90,120].forEach(g => { svgEl('line', {x1:L, x2:Wd-10, y1:y(g), y2:y(g), stroke:'#e6e9ee'}, s); svgEl('text', {x:L-6, y:y(g)+4, 'text-anchor':'end', 'font-size':12, fill:'#566476'}, s).textContent = g; });
+  svgEl('line', {x1:L, x2:Wd-10, y1:y(EPA), y2:y(EPA), stroke:'#e3242b', 'stroke-dasharray':'5 4'}, s);
+  ws.forEach((w, i) => {
+    const x = L + bw * i + bw * .18, wd = bw * .64;
+    svgEl('rect', {x, y:y(w.mean), width:wd, height:y(0)-y(w.mean), rx:4, fill:cat(w.mean)[1]}, s);
+    svgEl('text', {x:x+wd/2, y:y(w.mean)-6, 'text-anchor':'middle', 'font-size':13, 'font-weight':600, fill:'#14202e'}, s).textContent = Math.round(w.mean);
+    svgEl('text', {x:x+wd/2, y:Hh-B+18, 'text-anchor':'middle', 'font-size':12, fill:'#14202e'}, s).textContent = w.winter;
+    svgEl('text', {x:x+wd/2, y:Hh-B+33, 'text-anchor':'middle', 'font-size':11, fill:'#566476'}, s).textContent = `${w.n} days`;
+    svgEl('text', {x:x+wd/2, y:Hh-B+47, 'text-anchor':'middle', 'font-size':11, fill:'#566476'}, s).textContent = `${fmt(w.temp,1)} °C`;
+  });
+  svgEl('text', {x:L, y:T-4, 'font-size':12, fill:'#566476'}, s).textContent = 'Mean PM2.5, µg/m³ (Dec–Feb)';
+  const t = R.weather_model.trend_per_year;
+  $('trendText').innerHTML = `<h3 style="margin-top:0">Weather-adjusted trend</h3>
+    <p style="font-size:30px;margin:0;font-weight:700;color:#00a651">${fmt(t.pct,0)}% per year</p>
+    <p class="note">95% CI ${fmt(t.lo,0)}% to ${fmt(t.hi,0)}%, heating seasons 2020–2025, holding temperature, mixing height, wind, humidity, rain and month fixed.</p>
+    <p>Same weather, less smoke: the data are consistent with emissions falling, which fits Almaty's ongoing switch of homes and the CHP-2 power plant from coal to gas. But the early winters have few measured days (2020/21 has only ${ws[0].n}), so this trend is <b>a sign, not proof</b>. Each new winter of data will make it clearer.</p>`;
+})();
+
+// ---- time series
+(function(){
+  const s = $('tsChart'), W = 960, Hh = 300, L = 44, Rr = 10, T = 14, B = 28, d = A.daily;
+  const t0 = new Date(d[0][0]).getTime(), t1 = new Date(d[d.length-1][0]).getTime(), max = 220;
+  const x = t => L + (W - L - Rr) * (t - t0) / (t1 - t0), y = v => T + (Hh - T - B) * (1 - Math.min(v, max) / max);
+  [0,50,100,150,200].forEach(g => { svgEl('line', {x1:L, x2:W-Rr, y1:y(g), y2:y(g), stroke:'#e6e9ee'}, s); svgEl('text', {x:L-6, y:y(g)+4, 'text-anchor':'end', 'font-size':12, fill:'#566476'}, s).textContent = g; });
+  for (let yr = 2021; yr <= 2025; yr++){ const xx = x(new Date(yr + '-01-01').getTime()); svgEl('line', {x1:xx, x2:xx, y1:T, y2:Hh-B, stroke:'#e6e9ee'}, s); svgEl('text', {x:xx, y:Hh-8, 'text-anchor':'middle', 'font-size':12, fill:'#566476'}, s).textContent = yr; }
+  let path = '', pen = false;
+  d.forEach(([dt, v]) => { if (v == null){ pen = false; return; } const p = `${x(new Date(dt).getTime()).toFixed(1)},${y(v).toFixed(1)}`; path += (pen ? 'L' : 'M') + p; pen = true; });
+  svgEl('path', {d:path, fill:'none', stroke:'#1c4e80', 'stroke-width':1.1}, s);
+  svgEl('line', {x1:L, x2:W-Rr, y1:y(EPA), y2:y(EPA), stroke:'#e3242b', 'stroke-dasharray':'5 4'}, s);
+  svgEl('line', {x1:L, x2:W-Rr, y1:y(WHO), y2:y(WHO), stroke:'#e67e22', 'stroke-dasharray':'2 3'}, s);
+  svgEl('text', {x:L+10, y:T+8, 'font-size':12, fill:'#e3242b'}, s).textContent = '- - EPA 35.4';
+  svgEl('text', {x:L+10, y:T+24, 'font-size':12, fill:'#e67e22'}, s).textContent = '··· WHO 15';
+  const hit = svgEl('rect', {x:L, y:T, width:W-L-Rr, height:Hh-T-B, fill:'transparent'}, s);
+  hit.addEventListener('mousemove', e => { const r = s.getBoundingClientRect(); const tt = t0 + ((e.clientX - r.left) * W / r.width - L) / (W - L - Rr) * (t1 - t0); const i = Math.max(0, Math.min(d.length-1, Math.round((tt - t0) / 864e5))); const [dt, v] = d[i]; showTip(e, `<b>${dt}</b><br>${v == null ? 'no valid measurement' : fmt(v) + ' µg/m³ (' + cat(v)[2].toLowerCase() + ')'}`); });
+  hit.addEventListener('mouseleave', hideTip);
+})();
+
+// ---- audit + misc
+const Au = R.audit;
+$('audit').innerHTML = `<tr><th></th><th>Old file</th><th>Reality</th></tr>
+  <tr><td>Days in the 1000-day window with <b>no measurement at all</b></td><td>0 claimed</td><td><b>${Au.legacy_days_no_measurement}</b> (filled in, mostly by repeating an earlier day)</td></tr>
+  <tr><td>Days with fewer than 18 hours measured</td><td>not reported</td><td><b>${Au.legacy_days_incomplete}</b></td></tr>
+  <tr><td>Repeated identical daily values</td><td>${Au.legacy_repeats}</td><td>${Au.legacy_repeats_on_empty_days} of them fall on empty days</td></tr>
+  <tr><td>Agreement on genuinely measured days</td><td colspan="2">r = ${fmt(Au.overlap_corr,3)}, mean difference ${fmt(Au.overlap_mae,1)} µg/m³. The real values were fine; the gaps were hidden.</td></tr>
+  <tr><td>Period covered</td><td>Feb 2023 – Nov 2025</td><td>${Au.start} – ${Au.end} (${Au.valid_days} valid days)</td></tr>`;
+$('r1').textContent = fmt(O.lag1_autocorr, 2);
+$('whoShare').textContent = pct(O.exceed_who.est);
+$('period').textContent = `${Au.start} to ${Au.end}`;
+const C = R.cams;
+$('camsNote').innerHTML = `Model-based "air quality maps" are no substitute for monitors here: the CAMS global model shows only ${pct(C.winter_ratio)} of the measured winter PM2.5 at this location and flags ${pct(C.exceed_cams)} of days as unhealthy versus ${pct(C.exceed_measured)} measured.`;
+})();
+</script>
+</body>
+</html>
