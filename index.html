@@ -165,7 +165,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
   <p class="sub">General public-health advice from the WHO and U.S. EPA, not personal medical advice. Children, older adults, pregnant people and anyone with heart or lung disease are most at risk.</p>
   <div class="grid2">
     <div class="card"><ul class="tight">
-      <li><b>Check live readings</b> before long outdoor activity; in winter, prefer early-morning hours at this site.</li>
+      <li><b>Check live readings</b> before long outdoor activity. In winter the cleanest hours depend on where you are: early morning in the south and the foothills, early afternoon in the north (see <a href="#city">Across the city</a>).</li>
       <li><b>Lower the effort</b> on orange or red days: walk instead of run, and move workouts indoors.</li>
       <li><b>Keep windows closed</b> during the dirtiest hours and air the room when the readings drop.</li>
     </ul></div>
@@ -250,7 +250,7 @@ if (lang === 'ru') {
     ['#record .sub', 'Каждый полный день (измерено не менее 18 из 24 часов). Пропуски показаны как пропуски: ничего не дорисовано.'],
     ['#protect h2', 'Как защититься в плохие дни'],
     ['#protect .sub', 'Общие рекомендации ВОЗ и EPA США, а не персональный медицинский совет. Больше всего рискуют дети, пожилые люди, беременные и люди с болезнями сердца или лёгких.'],
-    ['#protect .card:nth-child(1) ul', '<li><b>Проверяйте текущие показания</b> перед долгой активностью на улице; зимой на этом участке города лучше выбирать ранние утренние часы.</li><li><b>Снижайте нагрузку</b> в оранжевые и красные дни: ходьба вместо бега, тренировки в помещении.</li><li><b>Держите окна закрытыми</b> в самые грязные часы и проветривайте, когда показания падают.</li>'],
+    ['#protect .card:nth-child(1) ul', '<li><b>Проверяйте текущие показания</b> перед долгой активностью на улице. Самые чистые часы зимой зависят от района: раннее утро на юге и в предгорьях, начало второй половины дня на севере (см. <a href="#city">По всему городу</a>).</li><li><b>Снижайте нагрузку</b> в оранжевые и красные дни: ходьба вместо бега, тренировки в помещении.</li><li><b>Держите окна закрытыми</b> в самые грязные часы и проветривайте, когда показания падают.</li>'],
     ['#protect .card:nth-child(2) ul', '<li><b>Очиститель воздуха с HEPA-фильтром</b>, подобранный по площади комнаты, заметно снижает PM2.5 в помещении.</li><li><b>Хорошо прилегающий респиратор N95/FFP2</b> задерживает мелкие частицы; тканевые и медицинские маски — гораздо хуже.</li><li><b>Не жгите уголь и мусор</b> дома. Бытовое отопление — главный зимний источник.</li>'],
     ['#data h2', 'О данных и методах'],
     ['#data .sub', 'Всё началось как университетский проект по статистике на готовом файле с Kaggle. Когда мы сверили этот файл с исходными данными станции, оказалось, что пропуски в нём были незаметно заполнены, поэтому мы пересобрали всё с нуля.'],
@@ -354,7 +354,7 @@ drawHours(new Date().getMonth());
   items.forEach(([t, c, d], i) => { const y0 = Hq - 6; svgEl('line', {x1:L0 + i*128, x2:L0 + i*128 + 18, y1:y0-4, y2:y0-4, stroke:c, 'stroke-width':2.5, 'stroke-dasharray':d}, q); svgEl('text', {x:L0 + i*128 + 24, y:y0, 'font-size':11, fill:'#14202e'}, q).textContent = t; });
   const hh = h => String(h).padStart(2,'0') + ':00';
   $('profNote').innerHTML = tx(`Winter daily cycle, µg/m³ (median over sensors). <b>North: worst around ${hh(N.peak_hour_north)}, cleanest around ${hh(N.min_hour_north)}.</b> South: worst around ${hh(N.peak_hour_south)}, cleanest around ${hh(N.min_hour_south)}. If you live in the north, the evening and night are the time to keep windows shut, and early afternoon is the best time to be outside. Low-cost sensors read differently from the reference monitor, so compare the shapes, not the exact levels.`,
-    `Суточный ход зимой, мкг/м³ (медиана по датчикам). <b>Север: хуже всего около ${hh(N.peak_hour_north)}, чище всего около ${hh(N.min_hour_north)}.</b> Юг: хуже всего около ${hh(N.peak_hour_south)}, чище всего около ${hh(N.min_hour_south)}. Если вы живёте на севере, вечером и ночью держите окна закрытыми, а лучшее время для прогулок — первая половина дня после полудня, около ${hh(N.min_hour_north)}. Недорогие датчики измеряют иначе, чем эталонный монитор, поэтому сравнивайте форму кривых, а не точные уровни.`);
+    `Суточный ход зимой, мкг/м³ (медиана по датчикам). <b>Север: хуже всего около ${hh(N.peak_hour_north)}, чище всего около ${hh(N.min_hour_north)}.</b> Юг: хуже всего около ${hh(N.peak_hour_south)}, чище всего около ${hh(N.min_hour_south)}. Если вы живёте на севере, вечером и ночью держите окна закрытыми, а лучшее время для прогулок — около ${hh(N.min_hour_north)}. Недорогие датчики измеряют иначе, чем эталонный монитор, поэтому сравнивайте форму кривых, а не точные уровни.`);
 })();
 
 // ---- month chart
