@@ -87,6 +87,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
   <a href="#plan">Plan your day</a><a href="#months">Month by month</a><a href="#tomorrow">Tomorrow's risk</a>
   <a href="#why">What causes smog</a><a href="#trend">Getting better?</a><a href="#record">Full record</a>
   <a href="#protect">Protect yourself</a><a href="#data">About the data</a>
+  <a href="#ru" id="langLink" style="margin-left:auto;font-weight:600;color:var(--accent)">Русский</a>
 </div></nav>
 
 <main class="wrap">
@@ -202,10 +203,58 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 const A = window.AIR, R = A.results;
 const $ = id => document.getElementById(id);
 const pct = (x, d=0) => (100*x).toFixed(d) + '%';
-const fmt = (x, d=1) => x.toFixed(d);
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt = (x, d=1) => { const s = x.toFixed(d); return lang === 'ru' ? s.replace('.', ',') : s; };
+
+// ---- language: English by default, Russian via #ru, remembered between visits
+let lang = 'en';
+try { const h = location.hash; if (h === '#ru' || h === '#en') { lang = h.slice(1); localStorage.setItem('almatyAirLang', lang); } else { lang = localStorage.getItem('almatyAirLang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en'); } } catch (e) { lang = location.hash === '#ru' ? 'ru' : 'en'; }
+addEventListener('hashchange', () => { if (location.hash === '#ru' || location.hash === '#en') location.reload(); });
+const tx = (en, ru) => lang === 'ru' ? ru : en;
+if (lang === 'ru') {
+  document.documentElement.lang = 'ru';
+  document.title = 'Воздух Алматы — когда им безопасно дышать?';
+  const T = [
+    ['.hero .kicker', 'Алматы · PM2.5 · 2020–2025 · открытые данные, открытый код'],
+    ['.hero h1', 'Когда воздухом в Алматы безопасно дышать?'],
+    ['.hero .lead', 'Пять с половиной лет реальных почасовых измерений с монитора Генконсульства США, проверенных по часам и объяснённых честной статистикой. Здесь можно спланировать время на улице, оценить риск смога на завтра и понять, откуда он берётся.'],
+    ['nav.toc .wrap', '<a href="#plan">Планировать день</a><a href="#months">По месяцам</a><a href="#tomorrow">Риск на завтра</a><a href="#why">Причины смога</a><a href="#trend">Становится лучше?</a><a href="#record">Весь ряд</a><a href="#protect">Как защититься</a><a href="#data">О данных</a><a href="#en" id="langLink" style="margin-left:auto;font-weight:600;color:var(--accent)">English</a>'],
+    ['#plan h2', 'Планируйте время на улице'],
+    ['#plan .sub', 'Средний PM2.5 для каждого часа суток по месяцам. Выберите месяц. Цвета соответствуют шкале качества воздуха EPA США. Наведите или нажмите на час, чтобы увидеть подробности.'],
+    ['#plan .callout', '<b>Почему зимой хуже всего днём?</b> На этом мониторе самые грязные часы — 11:00–17:00, самые чистые — около 04:00–07:00. Мы проверили метки времени (новогодний салют каждый год виден ровно в полночь), так что это реальная картина, а не ошибка часов. Вероятная причина — горно-долинный ветер Алматы: ночью холодный чистый воздух стекает с гор на южную часть города, а днём поток разворачивается вверх по склону и несёт дым из нижней части города к предгорьям. В других районах, особенно на севере, суточный ход может быть другим.'],
+    ['#months h2', 'По месяцам'],
+    ['#months .sub', 'Доля дней, когда среднесуточное значение выше стандарта EPA США (35,4 мкг/м³, столбцы с 95% доверительными интервалами) и выше более строгого ориентира ВОЗ (15 мкг/м³, линия).'],
+    ['#tomorrow h2', 'Риск на завтра'],
+    ['#tomorrow .sub', 'Введите сегодняшнее среднесуточное значение PM2.5 (из любого приложения о качестве воздуха) и прогноз средней температуры на завтра. Логистическая регрессия, обученная на данных 2020–2023 годов, оценит вероятность того, что завтрашнее среднее превысит 35,4 мкг/м³.'],
+    ['label[for=fDate]', 'Дата (завтра)'],
+    ['label[for=fPm]', 'Среднее PM2.5 сегодня, мкг/м³'],
+    ['label[for=fTemp]', 'Средняя температура завтра, °C'],
+    ['#why h2', 'Откуда берётся смог?'],
+    ['#why .sub', 'Регрессия логарифма PM2.5 на погоду по дням отопительного сезона (ноябрь–март) с отдельным уровнем для каждого месяца, устойчивыми к автокорреляции стандартными ошибками и временным трендом. Каждая полоса — оценка изменения PM2.5 и её 95% доверительный интервал.'],
+    ['#why h3', 'Высота слоя перемешивания — главный переключатель'],
+    ['#why .card:nth-child(2) .note', 'Пограничный слой атмосферы — это слой воздуха, в котором может перемешиваться дым. В холодные безветренные зимние дни он бывает тоньше 100 м (инверсионная «крышка»), и те же выбросы сжимаются в гораздо более тонкий слой.'],
+    ['#trend h2', 'Становится ли лучше?'],
+    ['#trend .sub', 'Средние значения за зиму (декабрь–февраль) по дням с полными измерениями. Зимы сильно различаются: одни были холоднее, в других большие пропуски данных, поэтому мы также оцениваем тренд с поправкой на погоду.'],
+    ['#record h2', 'Весь ряд наблюдений'],
+    ['#record .sub', 'Каждый полный день (измерено не менее 18 из 24 часов). Пропуски показаны как пропуски: ничего не дорисовано.'],
+    ['#protect h2', 'Как защититься в плохие дни'],
+    ['#protect .sub', 'Общие рекомендации ВОЗ и EPA США, а не персональный медицинский совет. Больше всего рискуют дети, пожилые люди, беременные и люди с болезнями сердца или лёгких.'],
+    ['#protect .card:nth-child(1) ul', '<li><b>Проверяйте текущие показания</b> перед долгой активностью на улице; зимой на этом участке города лучше выбирать ранние утренние часы.</li><li><b>Снижайте нагрузку</b> в оранжевые и красные дни: ходьба вместо бега, тренировки в помещении.</li><li><b>Держите окна закрытыми</b> в самые грязные часы и проветривайте, когда показания падают.</li>'],
+    ['#protect .card:nth-child(2) ul', '<li><b>Очиститель воздуха с HEPA-фильтром</b>, подобранный по площади комнаты, заметно снижает PM2.5 в помещении.</li><li><b>Хорошо прилегающий респиратор N95/FFP2</b> задерживает мелкие частицы; тканевые и медицинские маски — гораздо хуже.</li><li><b>Не жгите уголь и мусор</b> дома. Бытовое отопление — главный зимний источник.</li>'],
+    ['#data h2', 'О данных и методах'],
+    ['#data .sub', 'Всё началось как университетский проект по статистике на готовом файле с Kaggle. Когда мы сверили этот файл с исходными данными станции, оказалось, что пропуски в нём были незаметно заполнены, поэтому мы пересобрали всё с нуля.'],
+    ['#data .grid2 .card:nth-child(1) h3', 'Что мы нашли в старом наборе данных'],
+    ['#data .grid2 .card:nth-child(2) h3', 'Как устроен анализ'],
+    ['#data .grid2 .card:nth-child(2) ul', '<li><b>Исходные почасовые данные</b> из открытого архива OpenAQ (монитор Генконсульства США, локация OpenAQ 8876), время переведено в алматинское (UTC+5).</li><li><b>День учитывается</b>, только если в нём не меньше 18 полных часов (обычное правило EPA — 75%). Ничего не интерполируется.</li><li><b>Погода</b> — реанализ ERA5 через Open-Meteo: температура, влажность, ветер, осадки и высота пограничного слоя.</li><li><b>Соседние дни не независимы</b> (автокорреляция с лагом 1: <span id="r1"></span>), поэтому доверительные интервалы строятся бутстрепом целых недель, а в регрессиях используются стандартные ошибки Ньюи–Уэста.</li><li><b>Прогнозы проверяются</b> только на более поздних данных, которых модель не видела.</li>'],
+    ['#data > .card h3', 'Ограничения: прочитайте, прежде чем цитировать'],
+    ['#data > .card ul', '<li>Это <b>один монитор</b> в южной части города. В других районах, особенно на севере и в нижней части города, загрязнение может быть выше, а суточный ход — другим.</li><li>В данных большие пропуски (особенно в 2021 и 2022 годах), так что годы представлены неравномерно. Данные о пограничном слое отсутствуют за январь–июнь 2024 года.</li><li>Влияние погоды — это связи, а не доказанные причины; температура также отражает потребность в отоплении.</li><li>День «ниже 35,4» — не «безопасный» день. Ориентир ВОЗ — 15 мкг/м³, и его превышают примерно <span id="whoShare"></span> дней.</li><li id="camsNote"></li>'],
+    ['footer .wrap', 'Данные: открытый архив <a href="https://openaq.org">OpenAQ</a> (монитор AirNow Госдепартамента США, Алматы), <a href="https://open-meteo.com">Open-Meteo</a> (реанализ ERA5, CAMS). Код и полное описание метода — на GitHub; каждое число на странице рассчитано в <code>src/analysis.py</code>.<br>Период данных: <span id="period"></span>. Это не официальная служба мониторинга воздуха. Текущие показания смотрите в официальных источниках или на мониторах.'],
+  ];
+  for (const [sel, html] of T) { const el = document.querySelector(sel); if (el) el.innerHTML = html; }
+}
+const MONTHS = tx(['January','February','March','April','May','June','July','August','September','October','November','December'], ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']);
 const EPA = 35.4, WHO = 15;
-const SCALE = [[9,'#00a651','Good'],[35.4,'#f2c500','Moderate'],[55.4,'#ff7e00','Unhealthy for sensitive groups'],[125.4,'#e3242b','Unhealthy'],[225.4,'#8f3f97','Very unhealthy'],[1e9,'#7e0023','Hazardous']];
+const SCALE = [[9,'#00a651',tx('Good','Хорошо')],[35.4,'#f2c500',tx('Moderate','Умеренно')],[55.4,'#ff7e00',tx('Unhealthy for sensitive groups','Вредно для чувствительных групп')],[125.4,'#e3242b',tx('Unhealthy','Вредно')],[225.4,'#8f3f97',tx('Very unhealthy','Очень вредно')],[1e9,'#7e0023',tx('Hazardous','Опасно')]];
+const UG = tx('µg/m³', 'мкг/м³');
 const cat = v => SCALE.find(s => v <= s[0]);
 const tip = $('tip');
 function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - 250); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
@@ -215,10 +264,10 @@ const svgEl = (tag, attrs, parent) => { const el = document.createElementNS('htt
 // ---- hero stats
 const O = R.overall, H = R.heating_season;
 $('stats').innerHTML = [
-  [pct(O.exceed_epa.est), 'of days above the U.S. EPA 24-hour standard', `95% CI ${pct(O.exceed_epa.lo)}–${pct(O.exceed_epa.hi)}`],
-  [pct(O.exceed_who.est), 'of days above the WHO guideline', `95% CI ${pct(O.exceed_who.lo)}–${pct(O.exceed_who.hi)}`],
-  [pct(H.exceed_epa.est), 'of heating-season days (Nov–Mar) are unhealthy', `${pct(H.share_of_all_exceedances)} of all bad days fall in Nov–Mar`],
-  [R.audit.valid_days.toLocaleString('en'), 'fully measured days analysed', `${R.audit.raw_hours.toLocaleString('en')} hourly readings, ${R.audit.start.slice(0,4)}–${R.audit.end.slice(0,4)}`],
+  [pct(O.exceed_epa.est), tx('of days above the U.S. EPA 24-hour standard','дней выше суточного стандарта EPA США'), `${tx('95% CI','95% ДИ')} ${pct(O.exceed_epa.lo)}–${pct(O.exceed_epa.hi)}`],
+  [pct(O.exceed_who.est), tx('of days above the WHO guideline','дней выше ориентира ВОЗ'), `${tx('95% CI','95% ДИ')} ${pct(O.exceed_who.lo)}–${pct(O.exceed_who.hi)}`],
+  [pct(H.exceed_epa.est), tx('of heating-season days (Nov–Mar) are unhealthy','дней отопительного сезона (ноя–мар) вредны для здоровья'), tx(`${pct(H.share_of_all_exceedances)} of all bad days fall in Nov–Mar`, `${pct(H.share_of_all_exceedances)} всех плохих дней приходятся на ноябрь–март`)],
+  [R.audit.valid_days.toLocaleString(tx('en','ru')), tx('fully measured days analysed','полностью измеренных дней в анализе'), tx(`${R.audit.raw_hours.toLocaleString('en')} hourly readings, ${R.audit.start.slice(0,4)}–${R.audit.end.slice(0,4)}`, `${R.audit.raw_hours.toLocaleString('ru')} почасовых измерений, ${R.audit.start.slice(0,4)}–${R.audit.end.slice(0,4)}`)],
 ].map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join('');
 
 // ---- plan your day
@@ -233,7 +282,7 @@ function drawHours(m){
   mean.forEach((v, h) => {
     const d = document.createElement('div'); d.className = 'hour'; d.tabIndex = 0;
     const c = cat(v); d.style.background = c[1];
-    const html = `<b>${MONTHS[m]}, ${String(h).padStart(2,'0')}:00–${String(h+1).padStart(2,'0')}:00</b><br>Average ${fmt(v)} µg/m³ (${c[2].toLowerCase()})<br>${pct(p[h])} of these hours were above 35.4<br><span style="opacity:.7">${n[h]} hourly readings</span>`;
+    const html = `<b>${MONTHS[m]}, ${String(h).padStart(2,'0')}:00–${String(h+1).padStart(2,'0')}:00</b><br>${tx('Average','В среднем')} ${fmt(v)} ${UG} (${c[2].toLowerCase()})<br>${tx(`${pct(p[h])} of these hours were above 35.4`, `${pct(p[h])} таких часов выше 35,4`)}<br><span style="opacity:.7">${tx(`${n[h]} hourly readings`, `измерений: ${n[h]}`)}</span>`;
     d.setAttribute('aria-label', `${h}:00, average ${fmt(v)} micrograms, ${c[2]}`);
     d.onmousemove = e => showTip(e, html); d.onmouseleave = hideTip;
     d.onfocus = () => { const r = d.getBoundingClientRect(); showTip({clientX:r.left, clientY:r.bottom}, html); }; d.onblur = hideTip;
@@ -246,9 +295,9 @@ function drawHours(m){
   const dayAvg = mean.reduce((a,b) => a+b, 0) / 24;
   const mrow = R.by_month[m];
   $('planHint').innerHTML = `
-    <div><span class="note">Cleanest waking window</span><br><b>${hh(best[0])}–${hh(best[0]+3)}</b><br><span class="note">about ${fmt(best[1],0)} µg/m³ on average</span></div>
-    <div><span class="note">Dirtiest window</span><br><b>${hh(worst[0])}–${hh(worst[0]+3)}</b><br><span class="note">about ${fmt(worst[1],0)} µg/m³, ${fmt(worst[1]/best[1],1)}× the cleanest</span></div>
-    <div><span class="note">Days in ${MONTHS[m]} above EPA / WHO</span><br><b>${pct(mrow.epa)} / ${pct(mrow.who)}</b><br><span class="note">daily average ${fmt(dayAvg,0)} µg/m³, from ${mrow.n_days} days over ${mrow.n_years} years</span></div>`;
+    <div><span class="note">${tx('Cleanest waking window','Самое чистое время днём')}</span><br><b>${hh(best[0])}–${hh(best[0]+3)}</b><br><span class="note">${tx(`about ${fmt(best[1],0)} µg/m³ on average`, `в среднем около ${fmt(best[1],0)} мкг/м³`)}</span></div>
+    <div><span class="note">${tx('Dirtiest window','Самое грязное время')}</span><br><b>${hh(worst[0])}–${hh(worst[0]+3)}</b><br><span class="note">${tx(`about ${fmt(worst[1],0)} µg/m³, ${fmt(worst[1]/best[1],1)}× the cleanest`, `около ${fmt(worst[1],0)} мкг/м³, в ${fmt(worst[1]/best[1],1)} раза грязнее`)}</span></div>
+    <div><span class="note">${tx(`Days in ${MONTHS[m]} above EPA / WHO`, `${MONTHS[m]}: дни выше EPA / ВОЗ`)}</span><br><b>${pct(mrow.epa)} / ${pct(mrow.who)}</b><br><span class="note">${tx(`daily average ${fmt(dayAvg,0)} µg/m³, from ${mrow.n_days} days over ${mrow.n_years} years`, `среднесуточно ${fmt(dayAvg,0)} мкг/м³; ${mrow.n_days} дн. за ${mrow.n_years} г.`)}</span></div>`;
 }
 drawHours(new Date().getMonth());
 
@@ -265,14 +314,14 @@ drawHours(new Date().getMonth());
     svgEl('text', {x:x(i), y:Hh-B+20, 'text-anchor':'middle', 'font-size':13, fill:'#14202e'}, s).textContent = MONTHS[i].slice(0,3);
     pts.push(`${x(i)},${y(m.who)}`);
     const hit = svgEl('rect', {x:x(i)-bw/2-6, y:T, width:bw+12, height:Hh-T-B, fill:'transparent'}, s);
-    hit.addEventListener('mousemove', e => showTip(e, `<b>${MONTHS[i]}</b><br>Above EPA 35.4: ${pct(m.epa)} (95% CI ${pct(m.epa_lo)}–${pct(m.epa_hi)})<br>Above WHO 15: ${pct(m.who)}<br>Mean ${fmt(m.mean)} µg/m³ · ${m.n_days} days`));
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${MONTHS[i]}</b><br>${tx('Above EPA 35.4','Выше EPA 35,4')}: ${pct(m.epa)} (${tx('95% CI','95% ДИ')} ${pct(m.epa_lo)}–${pct(m.epa_hi)})<br>${tx('Above WHO 15','Выше ВОЗ 15')}: ${pct(m.who)}<br>${tx('Mean','Среднее')} ${fmt(m.mean)} ${UG} · ${m.n_days} ${tx('days','дн.')}`));
     hit.addEventListener('mouseleave', hideTip);
   });
   svgEl('polyline', {points:pts.join(' '), fill:'none', stroke:'#e67e22', 'stroke-width':2.5}, s);
   R.by_month.forEach((m, i) => svgEl('circle', {cx:x(i), cy:y(m.who), r:4.5, fill:'#e67e22', 'pointer-events':'none'}, s));
   const lg = svgEl('g', {transform:`translate(${W-330},${T+4})`}, s);
-  svgEl('rect', {x:0, y:0, width:12, height:12, rx:2, fill:'#e3242b'}, lg); svgEl('text', {x:18, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = 'above EPA 35.4';
-  svgEl('circle', {cx:146, cy:6, r:5, fill:'#e67e22'}, lg); svgEl('text', {x:156, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = 'above WHO 15';
+  svgEl('rect', {x:0, y:0, width:12, height:12, rx:2, fill:'#e3242b'}, lg); svgEl('text', {x:18, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = tx('above EPA 35.4', 'выше EPA 35,4');
+  svgEl('circle', {cx:146, cy:6, r:5, fill:'#e67e22'}, lg); svgEl('text', {x:156, y:11, 'font-size':13, fill:'#14202e'}, lg).textContent = tx('above WHO 15', 'выше ВОЗ 15');
 })();
 
 // ---- tomorrow's risk
@@ -288,16 +337,18 @@ drawHours(new Date().getMonth());
     $('fOut').textContent = Math.round(100*p) + '%';
     const col = p < .2 ? '#00a651' : p < .5 ? '#f2c500' : p < .8 ? '#ff7e00' : '#e3242b';
     $('fBar').style.width = (100*p) + '%'; $('fBar').style.background = col;
-    $('fText').innerHTML = p < .2 ? 'Tomorrow will <b>probably stay below</b> the EPA level.' : p < .5 ? 'An unhealthy day is <b>possible</b>. Check readings in the morning.' : p < .8 ? 'An unhealthy day is <b>likely</b>. Plan outdoor activity for the cleanest hours.' : 'An unhealthy day is <b>very likely</b>. Sensitive groups should limit time outdoors.';
+    $('fText').innerHTML = p < .2 ? tx('Tomorrow will <b>probably stay below</b> the EPA level.', 'Завтра, <b>скорее всего, будет ниже</b> уровня EPA.') : p < .5 ? tx('An unhealthy day is <b>possible</b>. Check readings in the morning.', 'Вредный для здоровья день <b>возможен</b>. Проверьте показания утром.') : p < .8 ? tx('An unhealthy day is <b>likely</b>. Plan outdoor activity for the cleanest hours.', 'Вредный для здоровья день <b>вероятен</b>. Планируйте прогулки на самые чистые часы.') : tx('An unhealthy day is <b>very likely</b>. Sensitive groups should limit time outdoors.', 'Вредный для здоровья день <b>очень вероятен</b>. Чувствительным группам лучше меньше бывать на улице.');
   }
   ['fDate','fPm','fTemp'].forEach(id => $(id).addEventListener('input', upd)); upd();
-  $('fSkill').innerHTML = `Tested on ${F.test.replace(/\(.*\)/,'').trim()} (data the model never saw): accuracy ${pct(F.accuracy_public)}, AUC ${fmt(F.auc_public,2)}, Brier score ${fmt(F.brier_public,3)} vs ${fmt(F.brier_climatology,3)} for "typical for this month" and ${fmt(F.brier_persistence,3)} for "same as today" (lower is better). The model assumes the temperature forecast is accurate. Adding boundary-layer height improves it further (Brier ${fmt(F.brier_model,3)}).`;
+  const per = F.test.replace(/\(.*\)/,'').trim();
+  $('fSkill').innerHTML = tx(`Tested on ${per} (data the model never saw): accuracy ${pct(F.accuracy_public)}, AUC ${fmt(F.auc_public,2)}, Brier score ${fmt(F.brier_public,3)} vs ${fmt(F.brier_climatology,3)} for "typical for this month" and ${fmt(F.brier_persistence,3)} for "same as today" (lower is better). The model assumes the temperature forecast is accurate. Adding boundary-layer height improves it further (Brier ${fmt(F.brier_model,3)}).`,
+    `Проверено на периоде ${per} (данные, которых модель не видела): точность ${pct(F.accuracy_public)}, AUC ${fmt(F.auc_public,2)}, оценка Брайера ${fmt(F.brier_public,3)} против ${fmt(F.brier_climatology,3)} для «как обычно в этом месяце» и ${fmt(F.brier_persistence,3)} для «как сегодня» (меньше — лучше). Модель предполагает, что прогноз температуры точен. С высотой пограничного слоя модель ещё точнее (Брайер ${fmt(F.brier_model,3)}).`);
 })();
 
 // ---- weather effects
 (function(){
   const W = R.weather_model;
-  const rows = [['5 °C colder', W.temp_per_5C, true], ['Mixing height halved', W.blh_halved], ['Rain or snow day (> 1 mm)', W.rain_day], ['Wind 5 km/h stronger', W.wind_per_5kmh], ['Humidity 10 points higher', W.rh_per_10], ['Each later year (trend)', W.trend_per_year]];
+  const rows = [[tx('5 °C colder','На 5 °C холоднее'), W.temp_per_5C, true], [tx('Mixing height halved','Слой перемешивания вдвое тоньше'), W.blh_halved], [tx('Rain or snow day (> 1 mm)','День с дождём или снегом (> 1 мм)'), W.rain_day], [tx('Wind 5 km/h stronger','Ветер на 5 км/ч сильнее'), W.wind_per_5kmh], [tx('Humidity 10 points higher','Влажность на 10 п.п. выше'), W.rh_per_10], [tx('Each later year (trend)','Каждый следующий год (тренд)'), W.trend_per_year]];
   const lim = 45, sx = v => ((Math.max(-lim, Math.min(lim, v)) + lim) / (2*lim) * 100).toFixed(2) + '%';
   $('effects').innerHTML = rows.map(([name, e, flip]) => {
     // "5 °C colder" is the inverse of the fitted +5 °C effect on the log scale
@@ -306,8 +357,9 @@ drawHours(new Date().getMonth());
     const sig = e.p < .05, col = v > 0 ? '#e3242b' : '#00a651', op = sig ? 1 : .35;
     return `<div class="eff"><span>${name}</span><div class="track"><i class="zero" style="left:${sx(0)}"></i><i class="ci" style="left:${sx(l)};width:calc(${sx(h)} - ${sx(l)});background:${col};opacity:${op}"></i><i class="dot" style="left:${sx(v)};background:${col};opacity:${op}"></i></div><span class="v" style="color:${sig?col:'#566476'}">${v>0?'+':''}${fmt(v,0)}%</span></div>`;
   }).join('');
-  $('effNote').innerHTML = `Model fitted on ${W.n} heating-season days, R² = ${fmt(W.r2,2)}. Faded bars are not statistically clear (95% CI crosses zero). Simple correlation of daily temperature with PM2.5 over all seasons: Spearman ρ = ${fmt(W.simple_temp_spearman,2)}.`;
-  $('blhTable').innerHTML = '<tr><th>Mixing height</th><th>Days</th><th>Mean PM2.5</th><th>Above 35.4</th></tr>' + R.blh_bands.filter(b => b.n >= 10).map(b => `<tr><td>${b.band}</td><td>${b.n}</td><td>${fmt(b.mean,0)}</td><td><b>${pct(b.p_exceed)}</b></td></tr>`).join('');
+  $('effNote').innerHTML = tx(`Model fitted on ${W.n} heating-season days, R² = ${fmt(W.r2,2)}. Faded bars are not statistically clear (95% CI crosses zero). Simple correlation of daily temperature with PM2.5 over all seasons: Spearman ρ = ${fmt(W.simple_temp_spearman,2)}.`,
+    `Модель построена по ${W.n} дням отопительного сезона, R² = ${fmt(W.r2,2)}. Бледные полосы статистически не значимы (95% ДИ пересекает ноль). Простая корреляция суточной температуры с PM2.5 по всем сезонам: ρ Спирмена = ${fmt(W.simple_temp_spearman,2)}.`);
+  $('blhTable').innerHTML = tx('<tr><th>Mixing height</th><th>Days</th><th>Mean PM2.5</th><th>Above 35.4</th></tr>', '<tr><th>Слой</th><th>Дней</th><th>Среднее PM2.5</th><th>Выше 35,4</th></tr>') + R.blh_bands.filter(b => b.n >= 10).map(b => `<tr><td>${lang === 'ru' ? b.band.replace(/m$/, 'м') : b.band}</td><td>${b.n}</td><td>${fmt(b.mean,0)}</td><td><b>${pct(b.p_exceed)}</b></td></tr>`).join('');
 })();
 
 // ---- winters
@@ -321,15 +373,19 @@ drawHours(new Date().getMonth());
     svgEl('rect', {x, y:y(w.mean), width:wd, height:y(0)-y(w.mean), rx:4, fill:cat(w.mean)[1]}, s);
     svgEl('text', {x:x+wd/2, y:y(w.mean)-6, 'text-anchor':'middle', 'font-size':13, 'font-weight':600, fill:'#14202e'}, s).textContent = Math.round(w.mean);
     svgEl('text', {x:x+wd/2, y:Hh-B+18, 'text-anchor':'middle', 'font-size':12, fill:'#14202e'}, s).textContent = w.winter;
-    svgEl('text', {x:x+wd/2, y:Hh-B+33, 'text-anchor':'middle', 'font-size':11, fill:'#566476'}, s).textContent = `${w.n} days`;
+    svgEl('text', {x:x+wd/2, y:Hh-B+33, 'text-anchor':'middle', 'font-size':11, fill:'#566476'}, s).textContent = `${w.n} ${tx('days','дн.')}`;
     svgEl('text', {x:x+wd/2, y:Hh-B+47, 'text-anchor':'middle', 'font-size':11, fill:'#566476'}, s).textContent = `${fmt(w.temp,1)} °C`;
   });
-  svgEl('text', {x:L, y:T-4, 'font-size':12, fill:'#566476'}, s).textContent = 'Mean PM2.5, µg/m³ (Dec–Feb)';
+  svgEl('text', {x:L, y:T-4, 'font-size':12, fill:'#566476'}, s).textContent = tx('Mean PM2.5, µg/m³ (Dec–Feb)', 'Среднее PM2.5, мкг/м³ (дек–фев)');
   const t = R.weather_model.trend_per_year;
-  $('trendText').innerHTML = `<h3 style="margin-top:0">Weather-adjusted trend</h3>
+  $('trendText').innerHTML = tx(`<h3 style="margin-top:0">Weather-adjusted trend</h3>
     <p style="font-size:30px;margin:0;font-weight:700;color:#00a651">${fmt(t.pct,0)}% per year</p>
     <p class="note">95% CI ${fmt(t.lo,0)}% to ${fmt(t.hi,0)}%, heating seasons 2020–2025, holding temperature, mixing height, wind, humidity, rain and month fixed.</p>
-    <p>Same weather, less smoke: the data are consistent with emissions falling, which fits Almaty's ongoing switch of homes and the CHP-2 power plant from coal to gas. But the early winters have few measured days (2020/21 has only ${ws[0].n}), so this trend is <b>a sign, not proof</b>. Each new winter of data will make it clearer.</p>`;
+    <p>Same weather, less smoke: the data are consistent with emissions falling, which fits Almaty's ongoing switch of homes and the CHP-2 power plant from coal to gas. But the early winters have few measured days (2020/21 has only ${ws[0].n}), so this trend is <b>a sign, not proof</b>. Each new winter of data will make it clearer.</p>`,
+    `<h3 style="margin-top:0">Тренд с поправкой на погоду</h3>
+    <p style="font-size:30px;margin:0;font-weight:700;color:#00a651">${fmt(t.pct,0)}% в год</p>
+    <p class="note">95% ДИ от ${fmt(t.lo,0)}% до ${fmt(t.hi,0)}%, отопительные сезоны 2020–2025, при одинаковых температуре, слое перемешивания, ветре, влажности, осадках и месяце.</p>
+    <p>При той же погоде — меньше дыма: данные согласуются со снижением выбросов, что соответствует переводу частных домов и ТЭЦ-2 Алматы с угля на газ. Но в ранние зимы мало измеренных дней (в 2020/21 всего ${ws[0].n}), поэтому этот тренд — <b>признак, а не доказательство</b>. Каждая новая зима данных сделает картину яснее.</p>`);
 })();
 
 // ---- time series
@@ -344,26 +400,33 @@ drawHours(new Date().getMonth());
   svgEl('path', {d:path, fill:'none', stroke:'#1c4e80', 'stroke-width':1.1}, s);
   svgEl('line', {x1:L, x2:W-Rr, y1:y(EPA), y2:y(EPA), stroke:'#e3242b', 'stroke-dasharray':'5 4'}, s);
   svgEl('line', {x1:L, x2:W-Rr, y1:y(WHO), y2:y(WHO), stroke:'#e67e22', 'stroke-dasharray':'2 3'}, s);
-  svgEl('text', {x:L+10, y:T+8, 'font-size':12, fill:'#e3242b'}, s).textContent = '- - EPA 35.4';
-  svgEl('text', {x:L+10, y:T+24, 'font-size':12, fill:'#e67e22'}, s).textContent = '··· WHO 15';
+  svgEl('text', {x:L+10, y:T+8, 'font-size':12, fill:'#e3242b'}, s).textContent = tx('- - EPA 35.4', '- - EPA 35,4');
+  svgEl('text', {x:L+10, y:T+24, 'font-size':12, fill:'#e67e22'}, s).textContent = tx('··· WHO 15', '··· ВОЗ 15');
   const hit = svgEl('rect', {x:L, y:T, width:W-L-Rr, height:Hh-T-B, fill:'transparent'}, s);
-  hit.addEventListener('mousemove', e => { const r = s.getBoundingClientRect(); const tt = t0 + ((e.clientX - r.left) * W / r.width - L) / (W - L - Rr) * (t1 - t0); const i = Math.max(0, Math.min(d.length-1, Math.round((tt - t0) / 864e5))); const [dt, v] = d[i]; showTip(e, `<b>${dt}</b><br>${v == null ? 'no valid measurement' : fmt(v) + ' µg/m³ (' + cat(v)[2].toLowerCase() + ')'}`); });
+  hit.addEventListener('mousemove', e => { const r = s.getBoundingClientRect(); const tt = t0 + ((e.clientX - r.left) * W / r.width - L) / (W - L - Rr) * (t1 - t0); const i = Math.max(0, Math.min(d.length-1, Math.round((tt - t0) / 864e5))); const [dt, v] = d[i]; showTip(e, `<b>${dt}</b><br>${v == null ? tx('no valid measurement', 'нет полных измерений') : fmt(v) + ' ' + UG + ' (' + cat(v)[2].toLowerCase() + ')'}`); });
   hit.addEventListener('mouseleave', hideTip);
 })();
 
 // ---- audit + misc
 const Au = R.audit;
-$('audit').innerHTML = `<tr><th></th><th>Old file</th><th>Reality</th></tr>
+$('audit').innerHTML = tx(`<tr><th></th><th>Old file</th><th>Reality</th></tr>
   <tr><td>Days in the 1000-day window with <b>no measurement at all</b></td><td>0 claimed</td><td><b>${Au.legacy_days_no_measurement}</b> (filled in, mostly by repeating an earlier day)</td></tr>
   <tr><td>Days with fewer than 18 hours measured</td><td>not reported</td><td><b>${Au.legacy_days_incomplete}</b></td></tr>
   <tr><td>Repeated identical daily values</td><td>${Au.legacy_repeats}</td><td>${Au.legacy_repeats_on_empty_days} of them fall on empty days</td></tr>
   <tr><td>Agreement on genuinely measured days</td><td colspan="2">r = ${fmt(Au.overlap_corr,3)}, mean difference ${fmt(Au.overlap_mae,1)} µg/m³. The real values were fine; the gaps were hidden.</td></tr>
-  <tr><td>Period covered</td><td>Feb 2023 – Nov 2025</td><td>${Au.start} – ${Au.end} (${Au.valid_days} valid days)</td></tr>`;
+  <tr><td>Period covered</td><td>Feb 2023 – Nov 2025</td><td>${Au.start} – ${Au.end} (${Au.valid_days} valid days)</td></tr>`,
+  `<tr><th></th><th>Старый файл</th><th>На деле</th></tr>
+  <tr><td>Дни в 1000-дневном окне <b>вообще без измерений</b></td><td>заявлено 0</td><td><b>${Au.legacy_days_no_measurement}</b> (заполнены, в основном повтором предыдущего дня)</td></tr>
+  <tr><td>Дни, где измерено меньше 18 часов</td><td>не указано</td><td><b>${Au.legacy_days_incomplete}</b></td></tr>
+  <tr><td>Повторяющиеся одинаковые суточные значения</td><td>${Au.legacy_repeats}</td><td>${Au.legacy_repeats_on_empty_days} из них приходятся на пустые дни</td></tr>
+  <tr><td>Совпадение в дни с реальными измерениями</td><td colspan="2">r = ${fmt(Au.overlap_corr,3)}, средняя разница ${fmt(Au.overlap_mae,1)} мкг/м³. Сами значения были верными — скрыты были пропуски.</td></tr>
+  <tr><td>Период</td><td>фев 2023 – ноя 2025</td><td>${Au.start} – ${Au.end} (${Au.valid_days} полных дней)</td></tr>`);
 $('r1').textContent = fmt(O.lag1_autocorr, 2);
 $('whoShare').textContent = pct(O.exceed_who.est);
-$('period').textContent = `${Au.start} to ${Au.end}`;
+$('period').textContent = tx(`${Au.start} to ${Au.end}`, `с ${Au.start} по ${Au.end}`);
 const C = R.cams;
-$('camsNote').innerHTML = `Model-based "air quality maps" are no substitute for monitors here: the CAMS global model shows only ${pct(C.winter_ratio)} of the measured winter PM2.5 at this location and flags ${pct(C.exceed_cams)} of days as unhealthy versus ${pct(C.exceed_measured)} measured.`;
+$('camsNote').innerHTML = tx(`Model-based "air quality maps" are no substitute for monitors here: the CAMS global model shows only ${pct(C.winter_ratio)} of the measured winter PM2.5 at this location and flags ${pct(C.exceed_cams)} of days as unhealthy versus ${pct(C.exceed_measured)} measured.`,
+  `Модельные «карты качества воздуха» здесь не заменяют мониторы: глобальная модель CAMS показывает лишь ${pct(C.winter_ratio)} от измеренного зимнего PM2.5 в этой точке и отмечает вредными ${pct(C.exceed_cams)} дней против ${pct(C.exceed_measured)} по измерениям.`);
 })();
 </script>
 </body>
