@@ -1,6 +1,6 @@
 # Almaty Air: when is it safe to breathe?
 
-**Five and a half years of real hourly PM2.5 measurements from Almaty, checked hour by hour and explained with careful statistics.** A public web page helps residents plan outdoor time, estimate tomorrow's smog risk and understand what causes it.
+**Five and a half years of real hourly PM2.5 measurements from Almaty, checked hour by hour and explained with careful statistics.** A public web page in English and Russian helps residents plan outdoor time, estimate tomorrow's smog risk and understand what causes it.
 
 ▶ **Web page:** `site/index.html` (GitHub Pages workflow ready in `ci/pages.yml`, see `ci/README.md`)
 
@@ -102,7 +102,7 @@ site/                 static web page (no dependencies)
 ## Ideas for contributors
 
 - Add the Kazhydromet and citizen-sensor stations to map differences between districts.
-- Translate the page into Kazakh and Russian.
+- Add a Kazakh translation (English and Russian are done: the page follows the browser language, and `#ru` / `#en` switch it).
 - Run a live version that pulls current readings and the weather forecast for a daily risk estimate.
 
 ## Licence
