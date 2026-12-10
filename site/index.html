@@ -84,7 +84,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
   </div>
 </header>
 <nav class="toc"><div class="wrap">
-  <a href="#plan">Plan your day</a><a href="#months">Month by month</a><a href="#tomorrow">Tomorrow's risk</a>
+  <a href="#plan">Plan your day</a><a href="#city">Across the city</a><a href="#months">Month by month</a><a href="#tomorrow">Tomorrow's risk</a>
   <a href="#why">What causes smog</a><a href="#trend">Getting better?</a><a href="#record">Full record</a>
   <a href="#protect">Protect yourself</a><a href="#data">About the data</a>
   <a href="#ru" id="langLink" style="margin-left:auto;font-weight:600;color:var(--accent)">Русский</a>
@@ -102,7 +102,16 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
     <div class="hint" id="planHint"></div>
     <div class="legend" id="legend"></div>
   </div>
-  <div class="callout blue"><b>Why is midday the worst in winter?</b> At this monitor the dirtiest hours are 11:00–17:00 and the cleanest are around 04:00–07:00. We checked the timestamps (New Year fireworks show up right at midnight every year), so this is real, not a clock error. A likely reason is Almaty's mountain–valley wind: at night cold, clean air drains down from the mountains over the southern city, and in the afternoon the flow turns uphill and carries smoke from the lower city towards the foothills. Other districts, especially in the north, may follow a different daily pattern.</div>
+  <div class="callout blue"><b>Why is midday the worst in winter?</b> At this monitor the dirtiest hours are 11:00–17:00 and the cleanest are around 04:00–07:00. We checked the timestamps (New Year fireworks show up right at midnight every year), so this is real, not a clock error. A likely reason is Almaty's mountain–valley wind: at night cold, clean air drains down from the mountains over the southern city, and in the afternoon the flow turns uphill and carries smoke from the lower city towards the foothills. The city sensor network confirms this: in the northern, lower part of the city the pattern flips, with the worst air in the evening and at night (see <a href="#city">Across the city</a>).</div>
+</section>
+
+<section id="city">
+  <h2>Across the city</h2>
+  <p class="sub">Winter 2024/25, 26 low-cost sensors (Clarity, AirGradient) compared with the consulate monitor on the same days. Each dot shows how a sensor read relative to the consulate: above 1× means dirtier.</p>
+  <div class="grid2">
+    <div class="card"><svg id="cityMap" viewBox="0 0 420 380" width="100%" role="img" aria-label="Map of sensors coloured by relative pollution"></svg><p class="note" id="cityNote"></p></div>
+    <div class="card"><svg id="cityProf" viewBox="0 0 420 300" width="100%" role="img" aria-label="Winter daily cycle in the north and south of the city"></svg><p class="note" id="profNote"></p></div>
+  </div>
 </section>
 
 <section id="months">
@@ -198,6 +207,7 @@ footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 <div class="tip" id="tip"></div>
 
 <script src="data.js"></script>
+<script src="network.js"></script>
 <script>
 (function(){
 const A = window.AIR, R = A.results;
@@ -217,10 +227,12 @@ if (lang === 'ru') {
     ['.hero .kicker', 'Алматы · PM2.5 · 2020–2025 · открытые данные, открытый код'],
     ['.hero h1', 'Когда воздухом в Алматы безопасно дышать?'],
     ['.hero .lead', 'Пять с половиной лет реальных почасовых измерений с монитора Генконсульства США, проверенных по часам и объяснённых честной статистикой. Здесь можно спланировать время на улице, оценить риск смога на завтра и понять, откуда он берётся.'],
-    ['nav.toc .wrap', '<a href="#plan">Планировать день</a><a href="#months">По месяцам</a><a href="#tomorrow">Риск на завтра</a><a href="#why">Причины смога</a><a href="#trend">Становится лучше?</a><a href="#record">Весь ряд</a><a href="#protect">Как защититься</a><a href="#data">О данных</a><a href="#en" id="langLink" style="margin-left:auto;font-weight:600;color:var(--accent)">English</a>'],
+    ['nav.toc .wrap', '<a href="#plan">Планировать день</a><a href="#city">По городу</a><a href="#months">По месяцам</a><a href="#tomorrow">Риск на завтра</a><a href="#why">Причины смога</a><a href="#trend">Становится лучше?</a><a href="#record">Весь ряд</a><a href="#protect">Как защититься</a><a href="#data">О данных</a><a href="#en" id="langLink" style="margin-left:auto;font-weight:600;color:var(--accent)">English</a>'],
     ['#plan h2', 'Планируйте время на улице'],
     ['#plan .sub', 'Средний PM2.5 для каждого часа суток по месяцам. Выберите месяц. Цвета соответствуют шкале качества воздуха EPA США. Наведите или нажмите на час, чтобы увидеть подробности.'],
-    ['#plan .callout', '<b>Почему зимой хуже всего днём?</b> На этом мониторе самые грязные часы — 11:00–17:00, самые чистые — около 04:00–07:00. Мы проверили метки времени (новогодний салют каждый год виден ровно в полночь), так что это реальная картина, а не ошибка часов. Вероятная причина — горно-долинный ветер Алматы: ночью холодный чистый воздух стекает с гор на южную часть города, а днём поток разворачивается вверх по склону и несёт дым из нижней части города к предгорьям. В других районах, особенно на севере, суточный ход может быть другим.'],
+    ['#plan .callout', '<b>Почему зимой хуже всего днём?</b> На этом мониторе самые грязные часы — 11:00–17:00, самые чистые — около 04:00–07:00. Мы проверили метки времени (новогодний салют каждый год виден ровно в полночь), так что это реальная картина, а не ошибка часов. Вероятная причина — горно-долинный ветер Алматы: ночью холодный чистый воздух стекает с гор на южную часть города, а днём поток разворачивается вверх по склону и несёт дым из нижней части города к предгорьям. Сеть городских датчиков это подтверждает: в северной, нижней части города картина обратная — хуже всего вечером и ночью (см. <a href="#city">По всему городу</a>).'],
+    ['#city h2', 'По всему городу'],
+    ['#city .sub', 'Зима 2024/25: 26 недорогих датчиков (Clarity, AirGradient) в сравнении с монитором консульства в те же дни. Каждая точка показывает, во сколько раз датчик показывал больше или меньше консульства: больше 1× — грязнее.'],
     ['#months h2', 'По месяцам'],
     ['#months .sub', 'Доля дней, когда среднесуточное значение выше стандарта EPA США (35,4 мкг/м³, столбцы с 95% доверительными интервалами) и выше более строгого ориентира ВОЗ (15 мкг/м³, линия).'],
     ['#tomorrow h2', 'Риск на завтра'],
@@ -300,6 +312,50 @@ function drawHours(m){
     <div><span class="note">${tx(`Days in ${MONTHS[m]} above EPA / WHO`, `${MONTHS[m]}: дни выше EPA / ВОЗ`)}</span><br><b>${pct(mrow.epa)} / ${pct(mrow.who)}</b><br><span class="note">${tx(`daily average ${fmt(dayAvg,0)} µg/m³, from ${mrow.n_days} days over ${mrow.n_years} years`, `среднесуточно ${fmt(dayAvg,0)} мкг/м³; ${mrow.n_days} дн. за ${mrow.n_years} г.`)}</span></div>`;
 }
 drawHours(new Date().getMonth());
+
+// ---- across the city (sensor network)
+(function(){
+  const N = window.NET; if (!N) return;
+  const s = $('cityMap'), W = 420, Hh = 380, P = 28;
+  const pts = N.sensors.concat([{lat:N.consulate.lat, lon:N.consulate.lon, ref:true}]);
+  const la0 = Math.min(...pts.map(p => p.lat)) - .01, la1 = Math.max(...pts.map(p => p.lat)) + .01;
+  const lo0 = Math.min(...pts.map(p => p.lon)) - .01, lo1 = Math.max(...pts.map(p => p.lon)) + .01;
+  const k = Math.cos(43.25 * Math.PI / 180), sx = (W - 2*P) / ((lo1 - lo0) * k), sy = (Hh - 2*P - 20) / (la1 - la0), sc = Math.min(sx, sy);
+  const X = lon => P + (lon - lo0) * k * sc, Y = lat => Hh - P - 20 - (lat - la0) * sc;
+  const col = r => r < .6 ? '#00a651' : r < .85 ? '#9ccc3c' : r < 1.15 ? '#f2c500' : r < 1.4 ? '#ff7e00' : '#e3242b';
+  svgEl('rect', {x:0, y:0, width:W, height:Hh, fill:'#f7f8fa', rx:10}, s);
+  svgEl('text', {x:W-P, y:P, 'text-anchor':'end', 'font-size':12, fill:'#566476'}, s).textContent = tx('↑ north, lower city', '↑ север, нижняя часть');
+  svgEl('text', {x:W-P, y:Hh-P-2, 'text-anchor':'end', 'font-size':12, fill:'#566476'}, s).textContent = tx('↓ south, foothills', '↓ юг, предгорья');
+  N.sensors.forEach(p => {
+    const c = svgEl('circle', {cx:X(p.lon), cy:Y(p.lat), r:9, fill:col(p.ratio), stroke:'#fff', 'stroke-width':2}, s);
+    const html = `<b>${p.provider} #${p.id}</b><br>${tx('Winter mean','Среднее за зиму')} ${fmt(p.mean,0)} ${UG}<br>${fmt(p.ratio,2)}× ${tx('the consulate monitor','от монитора консульства')}<br><span style="opacity:.7">${p.days} ${tx('days','дн.')}</span>`;
+    c.addEventListener('mousemove', e => showTip(e, html)); c.addEventListener('mouseleave', hideTip);
+  });
+  const cx = X(N.consulate.lon), cy = Y(N.consulate.lat);
+  svgEl('rect', {x:cx-8, y:cy-8, width:16, height:16, fill:'#14202e', transform:`rotate(45 ${cx} ${cy})`}, s);
+  svgEl('text', {x:cx+14, y:cy+4, 'font-size':12, fill:'#14202e', 'font-weight':600}, s).textContent = tx('consulate monitor', 'монитор консульства');
+  const lg = svgEl('g', {transform:`translate(${P},${Hh-18})`}, s);
+  [['< 0.6×',.5],['0.6–0.85',.7],['0.85–1.15',1],['1.15–1.4',1.3],['> 1.4×',1.5]].forEach(([t, r], i) => {
+    svgEl('circle', {cx:i*74+6, cy:0, r:6, fill:col(r)}, lg);
+    svgEl('text', {x:i*74+16, y:4, 'font-size':11, fill:'#566476'}, lg).textContent = lang === 'ru' ? t.replace('.', ',').replace('.', ',') : t;
+  });
+  $('cityNote').innerHTML = tx(`Sensors in the north read <b>${fmt(N.ratio_north,2)}×</b> the consulate on the same days and those in the southern foothills <b>${fmt(N.ratio_south,2)}×</b>, a ${fmt(N.ratio_north/N.ratio_south,1)}-fold gap (rank correlation of latitude with the ratio ρ = ${fmt(N.spearman_lat_ratio,2)}, p = ${fmt(N.spearman_p,3)}). ${N.sensors_excluded.length} sensors were left out: too few winter days or readings far from their neighbours.`,
+    `Датчики на севере показывали в <b>${fmt(N.ratio_north,2)}</b> раза больше консульства в те же дни, а в южных предгорьях — <b>${fmt(N.ratio_south,2)}</b>: разница в ${fmt(N.ratio_north/N.ratio_south,1)} раза (ранговая корреляция широты с отношением ρ = ${fmt(N.spearman_lat_ratio,2)}, p = ${fmt(N.spearman_p,3)}). ${N.sensors_excluded.length} датчиков исключены: мало зимних дней или показания далеки от соседей.`);
+
+  // daily cycle north vs south
+  const q = $('cityProf'), Wq = 420, Hq = 300, L0 = 38, T0 = 14, B0 = 34, R0 = 10;
+  const max = Math.ceil(Math.max(...N.profile_north, ...N.profile_south, ...N.profile_consulate) / 20) * 20;
+  const qx = h => L0 + (Wq - L0 - R0) * h / 23, qy = v => T0 + (Hq - T0 - B0) * (1 - v / max);
+  for (let g = 0; g <= max; g += 20){ svgEl('line', {x1:L0, x2:Wq-R0, y1:qy(g), y2:qy(g), stroke:'#e6e9ee'}, q); svgEl('text', {x:L0-6, y:qy(g)+4, 'text-anchor':'end', 'font-size':11, fill:'#566476'}, q).textContent = g; }
+  [0,6,12,18,23].forEach(h => svgEl('text', {x:qx(h), y:Hq-B0+18, 'text-anchor':h === 23 ? 'end' : h === 0 ? 'start' : 'middle', 'font-size':11, fill:'#566476'}, q).textContent = String(h).padStart(2,'0') + ':00');
+  const line = (arr, c, dash) => svgEl('polyline', {points:arr.map((v, h) => `${qx(h)},${qy(v)}`).join(' '), fill:'none', stroke:c, 'stroke-width':2.5, 'stroke-dasharray':dash || ''}, q);
+  line(N.profile_north, '#e3242b'); line(N.profile_south, '#00a651'); line(N.profile_consulate, '#14202e', '5 4');
+  const items = [[tx(`North (${N.n_north} sensors)`, `Север (${N.n_north} датч.)`), '#e3242b', ''], [tx(`South (${N.n_south} sensors)`, `Юг (${N.n_south} датч.)`), '#00a651', ''], [tx('Consulate monitor', 'Монитор консульства'), '#14202e', '5 4']];
+  items.forEach(([t, c, d], i) => { const y0 = Hq - 6; svgEl('line', {x1:L0 + i*128, x2:L0 + i*128 + 18, y1:y0-4, y2:y0-4, stroke:c, 'stroke-width':2.5, 'stroke-dasharray':d}, q); svgEl('text', {x:L0 + i*128 + 24, y:y0, 'font-size':11, fill:'#14202e'}, q).textContent = t; });
+  const hh = h => String(h).padStart(2,'0') + ':00';
+  $('profNote').innerHTML = tx(`Winter daily cycle, µg/m³ (median over sensors). <b>North: worst around ${hh(N.peak_hour_north)}, cleanest around ${hh(N.min_hour_north)}.</b> South: worst around ${hh(N.peak_hour_south)}, cleanest around ${hh(N.min_hour_south)}. If you live in the north, the evening and night are the time to keep windows shut, and early afternoon is the best time to be outside. Low-cost sensors read differently from the reference monitor, so compare the shapes, not the exact levels.`,
+    `Суточный ход зимой, мкг/м³ (медиана по датчикам). <b>Север: хуже всего около ${hh(N.peak_hour_north)}, чище всего около ${hh(N.min_hour_north)}.</b> Юг: хуже всего около ${hh(N.peak_hour_south)}, чище всего около ${hh(N.min_hour_south)}. Если вы живёте на севере, вечером и ночью держите окна закрытыми, а лучшее время для прогулок — первая половина дня после полудня, около ${hh(N.min_hour_north)}. Недорогие датчики измеряют иначе, чем эталонный монитор, поэтому сравнивайте форму кривых, а не точные уровни.`);
+})();
 
 // ---- month chart
 (function(){

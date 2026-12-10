@@ -28,6 +28,8 @@
 
 ![Hour × month](reports/figures/hour_month.png)
 
+**Across the city (winter 2024/25, 26 low-cost sensors, each compared with the consulate monitor on the same days).** Northern, lower-city sensors read **1.06×** the consulate monitor and southern foothill sensors **0.67×**, a 1.6-fold gap (latitude vs ratio: Spearman ρ = 0.55, p = 0.003). The daily cycle **flips**: the north is worst around **20:00** and cleanest around **14:00**, while the south is worst around 16:00 and cleanest around 06:00. That fits the mountain–valley wind explanation, and it means the best time to go outside depends on where you live. Quality control drops sensors with fewer than 30 winter days, or whose mean is far from that of their three nearest neighbours. We deliberately do *not* filter on agreement with the reference monitor, because that would remove exactly the districts that behave differently. See `src/network.py`.
+
 **Tomorrow's risk.** A logistic regression that uses today's PM2.5, tomorrow's temperature and the season was trained on 2020–2023 and tested on Jul 2024 – Nov 2025. It reaches accuracy 90%, AUC 0.95 and a Brier score of 0.068, beating "typical for this month" (0.079) and "same as today" (0.112). Adding mixing height improves the Brier score to 0.059.
 
 **Model maps are not enough.** The CAMS global model shows only 57% of the measured winter PM2.5 here and flags 12% of days as unhealthy, against 21% measured.
@@ -44,7 +46,9 @@ This project started as a university statistics course project that used a ready
 | Agreement on genuinely measured days | | r = 0.990: the real values were fine, but the gaps were hidden |
 | Period | Feb 2023 – Nov 2025 | **Apr 2020 – Nov 2025** (1,407 valid days) |
 
-Hidden gap-filling makes days look more independent and more complete than they are, which narrows confidence intervals. This version keeps every gap as a gap.
+The root cause is in the Kaggle dataset itself. Of its **49,076 hourly rows** for this station, **14,542 (30%) do not exist in the raw OpenAQ archive**, and 90% of those simply repeat the previous hour: gaps were forward-filled (`reports/kaggle_hourly_audit.json`).
+
+Hidden gap-filling makes the record look more complete, and the days look more independent, than they really are. That narrows confidence intervals. This version keeps every gap as a gap.
 
 ## Data
 
@@ -76,6 +80,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/fetch_data.py   # downloads raw data (~1 min); already included in data/raw
 .venv/bin/python src/clean.py        # builds data/processed/
 .venv/bin/python src/analysis.py     # writes reports/results.json, figures and site/data.js
+.venv/bin/python src/network.py      # district comparison (needs data/raw/network_pm25_hourly.csv.gz)
 ```
 
 Then open `site/index.html`. Every number on the page and in this README comes from `reports/results.json`.
@@ -86,6 +91,8 @@ Then open `site/index.html`. Every number on the page and in this README comes f
 src/fetch_data.py     download raw data (OpenAQ S3, Open-Meteo)
 src/clean.py          quality rules → hourly and daily tables
 src/analysis.py       all statistics, figures and site data
+src/fetch_network.py  download the city's low-cost sensor network (OpenAQ S3)
+src/network.py        district comparison → reports/network.json, site/network.js
 data/raw/             raw downloads + the legacy Kaggle extract (for the audit)
 data/processed/       hourly.csv.gz, daily.csv
 reports/              results.json, figures/
@@ -94,14 +101,14 @@ site/                 static web page (no dependencies)
 
 ## Limitations
 
-- This is **one monitor** in the southern part of the city. Other districts, especially the north and the lower city, can be more polluted and can follow a different daily cycle.
+- The main analysis uses **one reference monitor** in the southern part of the city. The sensor network shows the north is dirtier, with a different daily cycle, but it covers only one winter, and low-cost sensors are less accurate.
 - There are large data gaps in 2021–2022, and boundary-layer height is missing for Jan–Jun 2024.
 - The weather effects are associations; temperature also stands in for heating demand.
 - "Below 35.4" does not mean "safe": the WHO guideline is 15 µg/m³.
 
 ## Ideas for contributors
 
-- Add the Kazhydromet and citizen-sensor stations to map differences between districts.
+- Add Kazhydromet stations and more winters of the sensor network to firm up the district comparison.
 - Add a Kazakh translation (English and Russian are done: the page follows the browser language, and `#ru` / `#en` switch it).
 - Run a live version that pulls current readings and the weather forecast for a daily risk estimate.
 
