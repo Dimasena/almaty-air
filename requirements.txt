@@ -4,3 +4,6 @@ scipy>=1.13
 statsmodels>=0.14
 matplotlib>=3.8
 requests>=2.31
+# for the lab notebooks in labs/
+seaborn>=0.13
+jupyter

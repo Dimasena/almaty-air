@@ -81,6 +81,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/clean.py        # builds data/processed/
 .venv/bin/python src/analysis.py     # writes reports/results.json, figures and site/data.js
 .venv/bin/python src/network.py      # district comparison (needs data/raw/network_pm25_hourly.csv.gz)
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace labs/*.ipynb   # re-run the course labs
 ```
 
 Then open `site/index.html`. Every number on the page and in this README comes from `reports/results.json`.
@@ -97,6 +98,7 @@ data/raw/             raw downloads + the legacy Kaggle extract (for the audit)
 data/processed/       hourly.csv.gz, daily.csv
 reports/              results.json, figures/
 site/                 static web page (no dependencies)
+labs/                 the two course lab notebooks, rebuilt on the clean data (see labs/README.md)
 ```
 
 ## Limitations
