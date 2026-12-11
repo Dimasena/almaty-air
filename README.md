@@ -2,7 +2,9 @@
 
 **Five and a half years of real hourly PM2.5 measurements from Almaty, checked hour by hour and explained with careful statistics.** A public web page in English and Russian helps residents plan outdoor time, estimate tomorrow's smog risk and understand what causes it.
 
-▶ **Web page:** `site/index.html` (GitHub Pages workflow ready in `ci/pages.yml`, see `ci/README.md`)
+▶ **Live web page:** https://dimasena.github.io/almaty-air/ (source in `site/`, published from the `gh-pages` branch)
+
+📓 **Course labs:** [`labs/`](labs/): Lab 1 (probability) and Lab 2 (inference & regression), re-run on the clean data
 
 ![Daily PM2.5](reports/figures/timeseries.png)
 
